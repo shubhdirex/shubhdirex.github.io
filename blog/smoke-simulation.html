@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080808">
+
+    <title>Down the Rabbit Hole: Eulerian Smoke in 2D — DireX</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080808;
+            --surface: #101010;
+            --border: #252525;
+            --text: #e8e8e8;
+            --muted: #929292;
+            --accent: #b9b9c5;
+            --mono: "DM Mono", monospace;
+            --sans: "Inter", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar {
+            width: 100%;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-family: var(--mono);
+            font-size: 15px;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .article {
+            width: min(760px, 88%);
+            margin: 0 auto;
+            padding: 95px 0 100px;
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 7vw, 66px);
+            line-height: 1.12;
+            letter-spacing: -3px;
+            font-weight: 700;
+            max-width: 750px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-top: 25px;
+            max-width: 620px;
+        }
+
+        .byline {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 35px;
+            padding-bottom: 35px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .author-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .author-role {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .article-content {
+            padding-top: 25px;
+        }
+
+        .article-section {
+            margin-top: 58px;
+            scroll-margin-top: 30px;
+        }
+
+        h2 {
+            font-size: 25px;
+            letter-spacing: -0.8px;
+            line-height: 1.35;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        p {
+            color: #bdbdbd;
+            font-size: 15px;
+            line-height: 2;
+            margin-bottom: 19px;
+        }
+
+        strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .date-label {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .quote {
+            border-left: 2px solid #777783;
+            padding-left: 20px;
+            margin: 30px 0;
+            color: #d0d0d0;
+        }
+
+        .article-end {
+            margin-top: 75px;
+            padding: 35px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            text-align: center;
+        }
+
+        .article-end p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 25px 7%;
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 18px 6%;
+            }
+
+            .nav-links {
+                gap: 13px;
+                font-size: 11px;
+            }
+
+            .article {
+                padding-top: 65px;
+            }
+
+            h1 {
+                letter-spacing: -1.8px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            p {
+                font-size: 14px;
+            }
+
+            footer {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="../index.html" class="brand">DIREX.</a>
+
+        <div class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="../index.html#projects">Projects</a>
+            <a href="../index.html#blog">Blog</a>
+        </div>
+    </nav>
+
+    <main class="article">
+
+        <header>
+            <div class="eyebrow">Engineering Journal / 001</div>
+
+            <h1>Down the Rabbit Hole: Eulerian Smoke in 2D</h1>
+
+            <p class="subtitle">
+                From discovering graphics programming to wrestling with fluid
+                dynamics, OpenGL and the questionable decision to build a smoke
+                simulator in C++.
+            </p>
+
+            <div class="byline">
+                <img src="../assets/avatar.jpg" alt="Author avatar" class="avatar">
+
+                <div>
+                    <div class="author-name">DireX</div>
+                    <div class="author-role">WRITTEN BY DIREX</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="article-content">
+
+            <section class="article-section">
+                <h2>How It Started</h2>
+
+                <p>
+                    So I was wandering on threadlocked.xyz (rabbit holes 2026)
+                    and discovered something called graphics programming.
+                    Naturally I started searching about it, and ended up on
+                    Sebastian Lague’s Coding Adventure video where he makes
+                    a smoke simulation.
+                </p>
+
+                <p>
+                    I really liked the idea of making a smoke sim. But I decided
+                    to make mine in C/C++ (my biggest mistake).
+                </p>
+
+                <p>
+                    I started on 24 December. I didn’t want an AI to just spit
+                    out the whole project, so I used it as a tutor, and we split
+                    the work into six milestones.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Project Setup</h2>
+
+                <p>
+                    First came the installing. I used MSYS2 with GCC as the
+                    compiler, CMake to configure the build and Ninja to actually
+                    run it. GLFW creates the window and handles input, and
+                    GLAD loads the OpenGL functions.
+                </p>
+
+                <p>
+                    Then came two files. CMakeLists.txt tells CMake how to put
+                    the project together, and src/main.cpp opens an OpenGL 4.3
+                    window and keeps it running.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>The Boilerplate Trap</h2>
+
+                <p>
+                    The AI gave me the boilerplate, which is where a normal
+                    person would hit build and move on. Not me. I had to
+                    understand every single thing in it.
+                </p>
+
+                <p>
+                    So I sat there stuck on the code that opens a window,
+                    instead of making any smoke. I did understand it eventually.
+                    It just ate a LOT of time.
+                </p>
+
+                <p>
+                    Anyway, the foundation was ready. Milestone 0 done,
+                    on to Milestone 1.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Eulerian Grid</h2>
+
+                <p>
+                    Eulerian means I don’t follow individual smoke particles
+                    around. I keep a fixed grid and track what’s happening
+                    inside each cell. It helps to think of every cell as a
+                    tiny room, with pressure and smoke density sitting in
+                    the middle.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Collocated Grid vs MAC Staggered Grid</h2>
+
+                <p>
+                    The next question is where to keep the velocity. A
+                    collocated grid keeps it in the middle of the room too,
+                    which sounds like the obvious choice.
+                </p>
+
+                <p>
+                    The problem is that each cell then compares neighbours
+                    two steps apart. Odd and even cells end up in their own
+                    blind worlds, and you can get a checkerboard pattern
+                    in the pressure.
+                </p>
+
+                <p>
+                    A MAC staggered grid puts velocity on the walls instead.
+                    Left and right walls hold the horizontal velocity u, and
+                    top and bottom walls hold the vertical velocity v. Each
+                    wall sits right between the two pressures that push on it,
+                    so neighbours stay connected.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Grid Dimensions and Memory Layout</h2>
+
+                <p>
+                    The arrays aren’t all the same size, because 4 rooms in
+                    a row have 5 walls. On my 32 x 32 grid there are 1024
+                    pressure values, but 1056 each for u and v.
+                </p>
+
+                <p>
+                    RAM is just one long 1D strip, so the 2D grid has to be
+                    flattened. To reach a cell, you skip j full rows and
+                    then walk i steps. The row width matters here, the
+                    height doesn’t.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Divergence</h2>
+
+                <p>
+                    Divergence is outflow minus inflow for each room. Take
+                    the difference between the right and left walls, add
+                    the difference between the top and bottom walls, then
+                    divide by the cell width.
+                </p>
+
+                <p>
+                    Positive means more is leaving than entering, and
+                    negative means stuff is piling up. For incompressible
+                    flow I want zero in every fluid cell.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Shaders</h2>
+
+                <p>
+                    A grid in memory is invisible, so shaders draw it.
+                    The vertex shader places a rectangle covering the
+                    window, and the fragment shader decides the colour
+                    of every pixel.
+                </p>
+
+                <p>
+                    So you don’t tell it to draw a line. You ask each pixel
+                    if it’s near a cell edge, and colour it if it is. The
+                    values from my C++ grid can also be sent to the GPU
+                    as a texture.
+                </p>
+
+                <p>
+                    Graphics programming is a lot more than drawing things
+                    on the screen.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Pressure Projection</h2>
+
+                <p>
+                    This is Milestone 2. Calculating divergence only measures
+                    the problem. To fix it, I need a pressure for every cell
+                    that pushes on the velocities until inflow equals outflow.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Gauss-Seidel and SOR</h2>
+
+                <p>
+                    Each cell’s pressure depends on its neighbours, which
+                    are also unknown. So Gauss-Seidel starts with zero,
+                    fixes one cell at a time using the latest neighbour
+                    values, and repeats.
+                </p>
+
+                <p>
+                    SOR (Successive Over-Relaxation) overshoots each
+                    correction a little on purpose, so it needs fewer
+                    iterations. On one run, the first solve took the max
+                    divergence from 48 to about 5. A few more presses
+                    and it showed 0.0000.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Solid Obstacles</h2>
+
+                <p>
+                    Milestone 3 added walls and pillars, turning the box
+                    into a mini wind tunnel. Each cell is marked as solid
+                    or not, and the pressure solver only counts the open
+                    neighbours. So with one solid neighbour, it averages
+                    over 3 instead of 4.
+                </p>
+
+                <p>
+                    The walls are free-slip, which means air can slide
+                    along them but can’t go through.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Semi-Lagrangian Advection</h2>
+
+                <p>
+                    Until Milestone 4 it was basically one frozen moment.
+                    The arrows bent around the pillar but nothing travelled.
+                    Advection carries the smoke, and the velocity itself,
+                    along with the flow.
+                </p>
+
+                <p>
+                    The trick is to look backward. Each point asks,
+                    “where did the stuff arriving here come from?” and
+                    copies the value from there. It stays stable even with
+                    big time steps.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Bilinear Interpolation</h2>
+
+                <p>
+                    That spot usually lands between grid points, so you
+                    blend the four values around it. First blend left to
+                    right, then bottom to top.
+                </p>
+
+                <p>
+                    If you just round to the nearest cell, slow smoke keeps
+                    copying itself and freezes. The price of blending is
+                    that the smoke slowly gets blurry.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Clamping and Double Buffering</h2>
+
+                <p>
+                    Looking backward can land outside the grid, so clamping
+                    pulls the position back inside the valid range.
+                </p>
+
+                <p>
+                    Double buffering means reading from the old array and
+                    writing into a new one, then swapping them. Otherwise
+                    a cell could read a value that was already updated in
+                    the same step.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>Vorticity Confinement and Dear ImGui</h2>
+
+                <p>
+                    This is Milestone 5. To fight the blur, vorticity
+                    confinement finds where the fluid is trying to spin
+                    and gives those swirls a small push. I also cloned
+                    Dear ImGui, a library for buttons, menus and panels.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>GPU Compute Shaders</h2>
+
+                <p>
+                    Milestone 6 moves the physics from the CPU to the GPU
+                    (FUCKING IMP, as my notes say). Instead of a loop
+                    visiting cells one by one, lots of threads work on
+                    them at the same time.
+                </p>
+
+                <p>
+                    That breaks the normal solver, because neighbouring
+                    cells can read and write over each other. Red-Black
+                    Gauss-Seidel treats the grid like a chessboard,
+                    updating red cells first and then black. A memory
+                    barrier makes the GPU finish writing before the
+                    next pass reads.
+                </p>
+
+                <p>
+                    The code was another story. The AI just dumped all
+                    of it, and it was using this image2D texture shit
+                    which I don’t understand.
+                </p>
+            </section>
+
+            <section class="article-section">
+                <h2>My Experience</h2>
+
+                <p>
+                    I really enjoyed making this project and learned a lot.
+                    The physics was genuinely interesting, especially
+                    figuring out why things are designed a certain way.
+                </p>
+
+                <p>
+                    One thing I also understood is that graphics programming
+                    is so fucking cool.
+                </p>
+            </section>
+
+        </div>
+
+        <div class="article-end">
+            <p>That was one hell of a rabbit hole.</p>
+            <a href="../index.html#blog" class="back-link">
+                ← BACK TO THE BLOG
+            </a>
+        </div>
+
+    </main>
+
+    <footer>
+        <span>DIREX.</span>
+        <span>BUILT WITH CURIOSITY.</span>
+    </footer>
+
+</body>
+</html>
